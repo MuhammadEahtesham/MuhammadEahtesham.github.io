@@ -1,0 +1,20 @@
+---
+import type { Graphic } from '../data/graphics';
+import CardGraphic from './CardGraphic.astro';
+
+// Without href the card has the same look and hover effect but opens nothing.
+interface Props { href?: string; graphic: Graphic; title: string; summary: string; label?: string; note?: string }
+const { href, graphic, title, summary, label, note } = Astro.props;
+const Tag = href ? 'a' : 'div';
+---
+<li class="flex">
+  <Tag href={href} class="card">
+    <CardGraphic name={graphic} />
+    <span class="block px-5 py-5">
+      {label && <span class="mb-2 block font-mono text-xs leading-relaxed text-prompt">{label}</span>}
+      <span class="block text-lg leading-snug font-semibold">{title}</span>
+      <span class="mt-2 block text-[0.95rem] leading-relaxed text-soft">{summary}</span>
+      {note && <span class="mt-3 block text-sm text-soft">({note})</span>}
+    </span>
+  </Tag>
+</li>

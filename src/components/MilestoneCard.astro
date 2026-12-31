@@ -1,0 +1,13 @@
+---
+import type { Milestone } from '../data/types';
+import { badges } from '../data/graphics';
+import Text from './Text.astro';
+
+const { badge, name, issuer, date } = Astro.props as Milestone;
+---
+<li class="card p-5">
+  <svg viewBox="0 0 44 44" class="drawing mb-4 size-11" aria-hidden="true" set:html={badges[badge]} />
+  <p class="font-mono text-sm text-soft"><Text text={date} /></p>
+  <h4 class="mt-1.5 leading-snug font-semibold"><Text text={name} /></h4>
+  <p class="mt-1 text-[0.95rem] text-soft"><Text text={issuer} /></p>
+</li>

@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import { content, localePath, locales, plain } from '../data/i18n';
+import { site } from '../data/site';
+---
+<Base locale="en" path="/" title="404">
+  <div class="wrap py-24 font-mono">
+    <h1 class="text-4xl font-bold sm:text-5xl">404</h1>
+    {locales.map((l) => (
+      <p class="mt-6 text-lg" lang={l}>{content[l].ui.notFound}. <a class="link" href={localePath(l)}>{plain(site.name)}</a></p>
+    ))}
+  </div>
+</Base>

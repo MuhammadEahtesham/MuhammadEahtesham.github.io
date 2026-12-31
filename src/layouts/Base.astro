@@ -1,0 +1,74 @@
+---
+import '@fontsource-variable/manrope';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import type { Locale } from '../data/types';
+import Text from '../components/Text.astro';
+import { content, localePath, locales, plain } from '../data/i18n';
+import { site } from '../data/site';
+
+interface Props { locale: Locale; path: string; title?: string; description?: string; translated?: boolean }
+// translated: false for pages that exist in one language only; the switch then leads to the homepage.
+const { locale, path, title, description, translated = true } = Astro.props;
+const t = content[locale];
+const other: Locale = locale === 'en' ? 'de' : 'en';
+const fullTitle = plain(title ? `${title} | ${site.name}` : t.meta.title);
+const summary = plain(description ?? t.meta.description);
+const absolute = (l: Locale) => new URL(localePath(l, path), Astro.site).href;
+const home = localePath(locale);
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={summary} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={summary} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#f5f1e6" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    {site.draft && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {Astro.site && <link rel="canonical" href={absolute(locale)} />}
+    {Astro.site && translated && locales.map((l) => <link rel="alternate" hreflang={l} href={absolute(l)} />)}
+  </head>
+  <body>
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:bg-accent focus:p-3 focus:text-deep">{t.ui.skip}</a>
+    <header class="sticky top-0 z-10 border-b border-line bg-ground">
+      <div class="wrap flex min-h-16 items-center justify-between gap-4">
+        <a href={home} class="font-mono font-semibold" aria-label={plain(site.name)}><span class="text-prompt">{site.handle}</span><span class="text-soft">:~$</span></a>
+        <div class="flex items-center gap-6">
+          <nav aria-label={t.ui.menu} class="hidden gap-6 text-[0.95rem] text-soft lg:flex">
+            {t.nav.map((n) => <a href={`${home}#${n.id}`} data-tab={n.id} class="tab py-2 hover:text-accent">{n.label}</a>)}
+          </nav>
+          <a href={localePath(other, translated ? path : '/')} hreflang={other} lang={other} class="rounded border border-line px-3 py-1.5 text-sm hover:border-accent hover:text-accent">{other === 'de' ? 'Deutsch' : 'English'}</a>
+          <details data-menu class="relative lg:hidden">
+            <summary class="cursor-pointer list-none rounded border border-line px-3 py-1.5 text-sm [&::-webkit-details-marker]:hidden">{t.ui.menu}</summary>
+            <nav aria-label={t.ui.menu} class="absolute right-0 mt-3 grid w-56 rounded-lg border border-line bg-deep p-2">
+              {t.nav.map((n) => <a href={`${home}#${n.id}`} data-tab={n.id} class="rounded aria-[current]:font-semibold aria-[current]:text-accent px-3 py-2.5 hover:bg-raised">{n.label}</a>)}
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    {/* Imprint and privacy pages exist at /imprint/ and /privacy/ but are not linked. Decide before launch. */}
+    <footer class="on-olive py-4">
+      <div class="wrap flex flex-col items-center justify-center gap-x-5 gap-y-2 text-center sm:flex-row sm:items-baseline">
+        <p class="text-[0.8125rem] whitespace-nowrap">© {new Date().getFullYear()} <Text text={site.name} /></p>
+        <p class="text-[0.95rem] font-semibold text-balance">{t.footer}</p>
+      </div>
+    </footer>
+    <script>
+      const menu = document.querySelector<HTMLDetailsElement>('[data-menu]');
+      menu?.addEventListener('click', (event) => {
+        if ((event.target as HTMLElement).closest('a')) menu.open = false;
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && menu) menu.open = false;
+      });
+    </script>
+  </body>
+</html>

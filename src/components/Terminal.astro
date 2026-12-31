@@ -1,0 +1,27 @@
+---
+import type { Locale } from '../data/types';
+import { content, plain } from '../data/i18n';
+import { site } from '../data/site';
+
+interface Props { locale: Locale }
+const { label, areas } = content[Astro.props.locale].terminal;
+---
+<div role="group" aria-label={label} class="terminal-dark my-10 w-full max-w-xl overflow-hidden rounded-xl border border-line bg-deep text-left font-mono text-sm leading-relaxed text-ink sm:text-[0.95rem]">
+  <div class="flex gap-2 border-b border-line bg-raised px-4 py-3" aria-hidden="true">
+    <span class="size-3 rounded-full bg-[#ff5f57]"></span>
+    <span class="size-3 rounded-full bg-[#febc2e]"></span>
+    <span class="size-3 rounded-full bg-[#28c840]"></span>
+  </div>
+  <div class="p-5">
+    <p><span class="text-prompt">$</span> whoami</p>
+    <p class="text-soft">{plain(site.name)}</p>
+    <p class="mt-4"><span class="text-prompt">$</span> ./area_of_focus.sh</p>
+    <ul class="areas-list text-soft">{areas.map((area) => <li>{area}</li>)}</ul>
+    <p class="areas-typed text-soft" aria-hidden="true"><span data-typed={JSON.stringify(areas)}></span><span class="cursor"></span></p>
+  </div>
+</div>
+
+<script>
+  import { typeInLoop } from '../scripts/terminal';
+  document.querySelectorAll<HTMLElement>('[data-typed]').forEach(typeInLoop);
+</script>

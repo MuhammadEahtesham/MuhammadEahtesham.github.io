@@ -1,0 +1,9 @@
+---
+// Renders text, highlights [[placeholders]] and sets **words** in bold.
+interface Props { text: string }
+const parts = Astro.props.text.split(/(\[\[.*?\]\]|\*\*.*?\*\*)/);
+---
+{parts.map((part) =>
+  part.startsWith('[[') ? <mark>{part.slice(2, -2)}</mark>
+  : part.startsWith('**') ? <strong class="font-bold">{part.slice(2, -2)}</strong>
+  : part)}

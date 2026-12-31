@@ -1,0 +1,17 @@
+---
+import type { Locale } from '../data/types';
+import Base from '../layouts/Base.astro';
+import Text from './Text.astro';
+interface Props { locale: Locale; path: string; title: string; sections: { title: string; lines: string[] }[] }
+const { locale, path, title, sections } = Astro.props;
+---
+<Base locale={locale} path={path} title={title}>
+  <div class="wrap py-12 sm:py-16">
+    <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">{title}</h1>
+    <div class="prose">
+      {sections.map((s) => (
+        <section><h2>{s.title}</h2><p>{s.lines.map((l, i) => <>{i > 0 && <br />}<Text text={l} /></>)}</p></section>
+      ))}
+    </div>
+  </div>
+</Base>

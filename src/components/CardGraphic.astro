@@ -1,0 +1,6 @@
+---
+import { drawings, type Graphic } from '../data/graphics';
+
+interface Props { name: Graphic }
+---
+<svg viewBox="0 0 240 120" class="drawing card-graphic" aria-hidden="true" set:html={drawings[Astro.props.name]} />
